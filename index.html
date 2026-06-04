@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>🍀 Rainbow's End — Fighter</title>
+  <!-- SVG Shamrock Favicon -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3CradialGradient id='g1' cx='50%25' cy='40%25' r='60%25'%3E%3Cstop offset='0%25' stop-color='%2344ff88'/%3E%3Cstop offset='100%25' stop-color='%23007722'/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle cx='32' cy='22' r='14' fill='url(%23g1)'/%3E%3Ccircle cx='20' cy='36' r='14' fill='url(%23g1)'/%3E%3Ccircle cx='44' cy='36' r='14' fill='url(%23g1)'/%3E%3Crect x='29' y='42' width='6' height='16' rx='3' fill='%23007722'/%3E%3Cellipse cx='22' cy='56' rx='10' ry='4' fill='%23005511'/%3E%3C/svg%3E"/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Cinzel+Decorative:wght@700;900&family=Exo+2:wght@400;700;900&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+
+<!-- ── MAIN CANVAS ── -->
+<canvas id="c"></canvas>
+
+<!-- ── HUD (fight only) ── -->
+<div id="hud">
+  <!-- P1 -->
+  <div class="hud-side" id="hud-p1">
+    <div class="fighter-name" id="p1-name">PADDY</div>
+    <div class="hp-wrap">
+      <div class="hp-bar-bg">
+        <div class="hp-fill"  id="p1-hp"    style="width:100%"></div>
+        <div class="hp-dmg"   id="p1-hpdmg" style="width:100%"></div>
+      </div>
+    </div>
+    <div class="meter-row">
+      <div class="meter-label">SP</div>
+      <div class="meter-bg"><div class="sp-fill" id="p1-sp" style="width:0%"></div></div>
+      <div class="meter-label">SUPER</div>
+      <div class="meter-bg super-bg"><div class="super-fill" id="p1-super" style="width:0%"></div></div>
+    </div>
+    <div class="stun-row">
+      <div class="meter-label">STUN</div>
+      <div class="meter-bg stun-bg"><div class="stun-fill" id="p1-stun" style="width:0%"></div></div>
+    </div>
+  </div>
+
+  <!-- Center -->
+  <div class="hud-center">
+    <div id="round-display">RND <span id="round-num">1</span></div>
+    <div id="timer-box"><span id="timer">99</span></div>
+    <div id="score-box"><span id="score">0</span></div>
+    <div id="win-icons-p1"></div>
+    <div id="win-icons-p2"></div>
+  </div>
+
+  <!-- P2 -->
+  <div class="hud-side right" id="hud-p2">
+    <div class="fighter-name right" id="p2-name">ENEMY</div>
+    <div class="hp-wrap right">
+      <div class="hp-bar-bg">
+        <div class="hp-fill p2hp" id="p2-hp"    style="width:100%"></div>
+        <div class="hp-dmg"       id="p2-hpdmg" style="width:100%"></div>
+      </div>
+    </div>
+    <div class="meter-row right">
+      <div class="meter-label">STUN</div>
+      <div class="meter-bg stun-bg"><div class="stun-fill enemy-stun" id="p2-stun" style="width:0%"></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ── HIT / COMBO labels ── -->
+<div id="hit-label"></div>
+<div id="combo-label"></div>
+<div id="parry-label">PARRY!</div>
+<div id="rage-label">RAGE MODE!</div>
+
+<!-- ── OVERLAY (title / vs / pause etc.) ── -->
+<div id="overlay"></div>
+
+<!-- ── CONTROLS HINT (shown on title, invisible during fight) ── -->
+<div id="ctrl-hint">
+  <div class="ctrl-grid">
+    <div class="ctrl-group">
+      <div class="ctrl-label">Move</div>
+      <div class="ctrl-keys">
+        <span class="key">←</span>
+        <span class="key">→</span>
+        <span class="key">↑</span>
+        <span class="key">↓</span>
+      </div>
+    </div>
+    <div class="ctrl-group">
+      <div class="ctrl-label">Punch</div>
+      <div class="ctrl-keys">
+        <span class="key">Z</span>
+        <span class="key">X</span>
+        <span class="key">C</span>
+      </div>
+    </div>
+    <div class="ctrl-group">
+      <div class="ctrl-label">Kick</div>
+      <div class="ctrl-keys">
+        <span class="key">A</span>
+        <span class="key">S</span>
+        <span class="key">D</span>
+      </div>
+    </div>
+    <div class="ctrl-group">
+      <div class="ctrl-label">Special</div>
+      <div class="ctrl-keys">
+        <span class="key">Q</span>
+        <span class="key">W</span>
+      </div>
+    </div>
+    <div class="ctrl-group">
+      <div class="ctrl-label">Super</div>
+      <div class="ctrl-keys">
+        <span class="key">E</span>
+        <span style="font-size:clamp(8px,.8vw,10px);color:rgba(255,255,255,.4)">(full meter)</span>
+      </div>
+    </div>
+    <div class="ctrl-group">
+      <div class="ctrl-label">Block / Parry</div>
+      <div class="ctrl-keys">
+        <span class="key">R</span>
+        <span style="font-size:clamp(8px,.8vw,10px);color:rgba(255,215,0,.6)">(tap = parry)</span>
+      </div>
+    </div>
+    <div class="ctrl-group">
+      <div class="ctrl-label">Pause</div>
+      <div class="ctrl-keys">
+        <span class="key">P</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── MUTE ── -->
+<button id="mute-btn" title="Toggle Music (M)">🔊</button>
+
+<script src="game.js"></script>
+
+<script>
+  // Show/hide the controls hint based on game state
+  (function(){
+    const hint = document.getElementById('ctrl-hint');
+    // Show it after title screen renders
+    const origShowTitle = window.showTitle;
+    window._ctrlObserver = setInterval(()=>{
+      const ovl = document.getElementById('overlay');
+      if(ovl && ovl.style.display !== 'none' && document.getElementById('hud').style.display === 'none'){
+        hint.style.display = 'block';
+      } else {
+        hint.style.display = 'none';
+      }
+    }, 200);
+  })();
+</script>
+</body>
+</html>
